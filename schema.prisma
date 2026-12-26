@@ -1,0 +1,90 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Organisation {
+  id        String   @id @default(cuid())
+  name      String
+  createdAt DateTime @default(now())
+  clients   Client[]
+  users     User[]
+}
+
+model User {
+  id             String       @id @default(cuid())
+  email          String       @unique
+  name           String
+  role           String       @default("ACCOUNTANT")
+  organisationId String
+  organisation   Organisation @relation(fields: [organisationId], references: [id])
+  createdAt      DateTime     @default(now())
+}
+
+model Client {
+  id             String       @id @default(cuid())
+  legalName      String
+  gstin          String
+  state          String
+  address        String?
+  email          String?
+  organisationId String
+  organisation   Organisation @relation(fields: [organisationId], references: [id])
+  invoices       Invoice[]
+  createdAt      DateTime     @default(now())
+  @@index([gstin])
+}
+
+model Invoice {
+  id            String       @id @default(cuid())
+  number        String
+  invoiceDate   DateTime
+  placeOfSupply String
+  status        String       @default("DRAFT")
+  clientId      String
+  client        Client       @relation(fields: [clientId], references: [id])
+  items         InvoiceItem[]
+  irnRecord     IrnRecord?
+  ewayBill      EwayBill?
+  createdAt     DateTime     @default(now())
+  @@unique([clientId, number])
+}
+
+model InvoiceItem {
+  id          String  @id @default(cuid())
+  description String
+  hsnSac      String
+  quantity    Decimal @db.Decimal(18, 3)
+  rate        Decimal @db.Decimal(18, 2)
+  gstRate     Decimal @db.Decimal(6, 2)
+  invoiceId   String
+  invoice     Invoice @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+}
+
+model IrnRecord {
+  id                   String  @id @default(cuid())
+  irn                  String? @unique
+  acknowledgementNumber String?
+  status               String
+  environment          String
+  rawResponse          Json?
+  invoiceId            String  @unique
+  invoice              Invoice @relation(fields: [invoiceId], references: [id])
+}
+
+model EwayBill {
+  id            String   @id @default(cuid())
+  ewbNumber     String?  @unique
+  status        String
+  vehicleNumber String?
+  transporterId String?
+  validUntil    DateTime?
+  environment   String
+  rawResponse   Json?
+  invoiceId     String   @unique
+  invoice       Invoice  @relation(fields: [invoiceId], references: [id])
+}

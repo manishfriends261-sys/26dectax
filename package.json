@@ -1,0 +1,8 @@
+{
+  "name":"gst-smart-invoice",
+  "private":true,
+  "version":"1.0.0",
+  "scripts":{"dev":"vite","build":"tsc -b && vite build","preview":"vite preview","server":"node server/index.js"},
+  "dependencies":{"@vitejs/plugin-react":"latest","vite":"latest","typescript":"latest","react":"latest","react-dom":"latest","lucide-react":"latest","xlsx":"latest","jspdf":"latest","express":"latest","cors":"latest","dotenv":"latest","pg":"latest"},
+  "devDependencies":{"@types/react":"latest","@types/react-dom":"latest","@types/node":"latest","@types/express":"latest"}
+}
